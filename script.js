@@ -1,0 +1,384 @@
+const SPACES_DATA = {
+  entrance: {
+    image: 'assets/images/gallery/lawn-13.jpeg',
+    alt: 'Crimson drape and white lattice floral entrance gate at Gaurishankar Celebrations',
+    badge: 'Gaurishankar Real Venue',
+    kicker: 'Grand Arrival · Welcome Courtyard',
+    title: 'Crimson Drape & Jaali Entrance Gate',
+    description:
+      'A regal welcome archway dressed in deep crimson drapes, illuminated white lattice jaali panels, golden pillars, and fresh floral garlands over a patterned grand entrance carpet.',
+    features: [
+      'Warm overhead spotlights and hanging lanterns along the red drape backdrop',
+      'Carved golden pillars and floral urn arrangements for guest photo welcomes',
+      'Direct carpeted pathway leading into the main celebration corridor'
+    ]
+  },
+  stage: {
+    image: 'assets/images/gallery/lawn-08.jpeg',
+    alt: 'Night outdoor floral wedding stage with crimson backdrop and golden urns',
+    badge: 'Gaurishankar Real Venue',
+    kicker: 'Reception · Varmala Stage',
+    title: 'Grand Floral Reception Stage',
+    description:
+      'A signature wide floral dome arch framing a lush crimson rose backdrop, overhead chandelier, golden floral urns, and patterned red carpet approach designed for evening receptions.',
+    features: [
+      'Full floral arch canopy with suspended crystal chandelier centerpiece',
+      'Elevated stage deck with perimeter lighting for clear guest visibility',
+      'Seamless approach carpet connecting the lawn seating to the couple stage'
+    ]
+  },
+  walkway: {
+    image: 'assets/images/gallery/lawn-10.jpeg',
+    alt: 'Illuminated lotus canopy columns lining the grand floral lawn aisle',
+    badge: 'Gaurishankar Real Venue',
+    kicker: 'Grand Aisle · Lawn Promenade',
+    title: 'Illuminated Canopy Lawn Aisle',
+    description:
+      'Sculpted glowing canopy pillars line the central patterned walkway across the open-air lawn, creating a memorable couple entry and welcoming arrival route.',
+    features: [
+      'Symmetrical illuminated tree-style canopy columns along both sides',
+      'Lush manicured hedges and ambient lantern accents framing the aisle',
+      'Spacious lawn guest seating arranged directly beside the grand walkway'
+    ]
+  },
+  corridor: {
+    image: 'assets/images/gallery/lawn-12.jpeg',
+    alt: 'Draped crimson silk corridor with crystal chandeliers and floral pedestals',
+    badge: 'Gaurishankar Real Venue',
+    kicker: 'Covered Passage · Banquet Wing',
+    title: 'Crimson Chandelier Corridor',
+    description:
+      'Step inside a richly draped crimson silk gallery illuminated by crystal chandeliers and warm floral urn pedestals — ideal for sheltered entries and pre-function photos.',
+    features: [
+      'Full ceiling-to-floor pleated crimson draping with warm chandelier lighting',
+      'Floral urn displays and plush patterned carpeting underfoot',
+      'Weather-protected transition linking the entrance courtyard and banquet area'
+    ]
+  },
+  sangeet: {
+    image: 'assets/images/gallery/lawn-04.jpeg',
+    alt: 'Covered Sangeet truss pavilion with string lights and dance floor',
+    badge: 'Gaurishankar Real Venue',
+    kicker: 'Sangeet · Dance & Performances',
+    title: 'Sangeet Truss & Dance Arena',
+    description:
+      'A spacious covered celebration pavilion equipped with overhead stage truss lighting, warm string bulb canopies, and an expansive floor built for energetic Sangeet nights.',
+    features: [
+      'Overhead lighting rig ready for dynamic Sangeet and DJ performances',
+      'Draped high ceiling with cascading fairy lights across the gathering area',
+      'Ample standing and seating room for family choreography and celebrations'
+    ]
+  },
+  lounge: {
+    image: 'assets/images/gallery/lawn-20.jpeg',
+    alt: 'Royal red-draped garden gazebo lounge with white sofas on the lawn',
+    badge: 'Gaurishankar Real Venue',
+    kicker: 'Lawn Lounge · VIP & Family Seating',
+    title: 'VIP Lawn Gazebo & Sofa Lounges',
+    description:
+      'Comfortable white cushioned sofa clusters and royal red-draped garden gazebos tucked right along the lush grass lawn, giving elders and guests relaxed conversation corners.',
+    features: [
+      'Red-draped gazebo canopy with greenery ceiling and starry backdrop lights',
+      'Cushioned white sofa sets arranged beside the open-air lawn greenery',
+      'Ideal for intimate rituals, family lounge comfort, or VIP hospitality'
+    ]
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Set footer year
+  const footerYear = document.getElementById('footer-year');
+  if (footerYear) {
+    footerYear.textContent = new Date().getFullYear();
+  }
+
+  // Sticky header scroll state
+  const header = document.getElementById('site-header');
+  const syncHeader = () => {
+    if (!header) return;
+    header.classList.toggle('is-scrolled', window.scrollY > 40);
+  };
+  syncHeader();
+  window.addEventListener('scroll', syncHeader, { passive: true });
+
+  // Mobile drawer toggle
+  const mobileToggle = document.getElementById('mobile-toggle');
+  const mobileDrawer = document.getElementById('mobile-drawer');
+  if (mobileToggle && mobileDrawer) {
+    mobileToggle.addEventListener('click', () => {
+      const isOpen = !mobileDrawer.hasAttribute('hidden');
+      if (isOpen) {
+        mobileDrawer.setAttribute('hidden', '');
+        mobileToggle.setAttribute('aria-expanded', 'false');
+      } else {
+        mobileDrawer.removeAttribute('hidden');
+        mobileToggle.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    mobileDrawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileDrawer.setAttribute('hidden', '');
+        mobileToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  // Venue Spaces Tabs
+  const spaceTabs = document.querySelectorAll('.space-tab');
+  const spaceImg = document.getElementById('space-img');
+  const spaceBadge = document.getElementById('space-badge');
+  const spaceKicker = document.getElementById('space-kicker');
+  const spaceTitle = document.getElementById('space-title');
+  const spaceDesc = document.getElementById('space-desc');
+  const spaceFeatures = document.getElementById('space-features');
+
+  spaceTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.space;
+      const item = SPACES_DATA[key];
+      if (!item) return;
+
+      spaceTabs.forEach((t) => {
+        t.classList.remove('is-active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('is-active');
+      tab.setAttribute('aria-selected', 'true');
+
+      spaceImg.src = item.image;
+      spaceImg.alt = item.alt;
+      spaceBadge.textContent = item.badge;
+      spaceKicker.textContent = item.kicker;
+      spaceTitle.textContent = item.title;
+      spaceDesc.textContent = item.description;
+      spaceFeatures.innerHTML = item.features.map((f) => `<li>${f}</li>`).join('');
+    });
+  });
+
+  // Gallery Filter
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter;
+      filterBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      galleryItems.forEach((card) => {
+        const match = filter === 'all' || card.dataset.category === filter;
+        card.classList.toggle('is-hidden', !match);
+      });
+    });
+  });
+
+  // Gallery Lightbox
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  const lightboxClose = document.getElementById('lightbox-close');
+  const lightboxPrev = document.getElementById('lightbox-prev');
+  const lightboxNext = document.getElementById('lightbox-next');
+  let activeLightboxIndex = 0;
+
+  const getVisibleGalleryItems = () =>
+    galleryItems.filter((item) => !item.classList.contains('is-hidden'));
+
+  const showLightboxAt = (index) => {
+    const visible = getVisibleGalleryItems();
+    if (!visible.length) return;
+    activeLightboxIndex = (index + visible.length) % visible.length;
+    const target = visible[activeLightboxIndex];
+    const img = target.querySelector('img');
+    const title = target.querySelector('figcaption span')?.textContent || '';
+    const sub = target.querySelector('figcaption small')?.textContent || '';
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
+    lightboxCaption.textContent = sub ? `${title} — ${sub}` : title;
+  };
+
+  const openLightbox = (clickedItem) => {
+    const visible = getVisibleGalleryItems();
+    const index = visible.indexOf(clickedItem);
+    showLightboxAt(index >= 0 ? index : 0);
+    lightbox.removeAttribute('hidden');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeLightbox = () => {
+    lightbox.setAttribute('hidden', '');
+    document.body.style.overflow = '';
+  };
+
+  galleryItems.forEach((item) => {
+    item.addEventListener('click', () => openLightbox(item));
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openLightbox(item);
+      }
+    });
+  });
+
+  if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+  if (lightboxPrev) lightboxPrev.addEventListener('click', () => showLightboxAt(activeLightboxIndex - 1));
+  if (lightboxNext) lightboxNext.addEventListener('click', () => showLightboxAt(activeLightboxIndex + 1));
+
+  if (lightbox) {
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox || lightbox.hasAttribute('hidden')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showLightboxAt(activeLightboxIndex - 1);
+    if (e.key === 'ArrowRight') showLightboxAt(activeLightboxIndex + 1);
+  });
+
+  // Interactive Event Planner
+  const plannerEvent = document.getElementById('planner-event');
+  const plannerSpace = document.getElementById('planner-space');
+  const plannerGuests = document.getElementById('planner-guests');
+  const guestsOutput = document.getElementById('guests-output');
+  const timingBtns = document.querySelectorAll('.pill-btn');
+  const recTitle = document.getElementById('rec-title');
+  const recCopy = document.getElementById('rec-copy');
+  const recChecklist = document.getElementById('rec-checklist');
+
+  let selectedTiming = 'Evening Twilight';
+
+  const updateRecommendation = () => {
+    const guests = Number(plannerGuests.value);
+    const space = plannerSpace.value;
+    const occasion = plannerEvent.value;
+    guestsOutput.textContent = guests >= 1500 ? '1,500+ Guests' : `${guests} Guests`;
+
+    const occasionLabels = {
+      wedding: 'Wedding & Reception',
+      sangeet: 'Sangeet / Haldi & Mehendi',
+      engagement: 'Engagement / Ring Ceremony',
+      gathering: 'Family or Community Gathering'
+    };
+
+    let title = 'Grand Lawn + Covered Pavilion Combo';
+    let copy = `Ideal for ${guests} guests (${selectedTiming}): host your open-air ${occasionLabels[occasion]} across the illuminated lawn aisle and floral stage while utilizing the covered truss pavilion and crimson corridor for dining or weather backup.`;
+    let checks = [
+      'Crimson jaali welcome gate + floral reception stage',
+      'Covered Sangeet/dining pavilion + bridal & groom suites',
+      'VIP lawn sofa lounges, guest parking & power backup'
+    ];
+
+    if (space === 'banquet' && guests <= 400) {
+      title = 'Covered Celebration Pavilion & Crimson Corridor';
+      copy = `Great match for ${guests} guests (${selectedTiming}): an intimate, sheltered celebration inside our draped chandelier corridor and truss-lit pavilion with direct access to garden lounge seating.`;
+      checks = [
+        'Draped crimson entrance passage with chandelier lighting',
+        'Covered seating, dining setup, and stage truss lighting',
+        'Private bridal suite and convenient Bhandara Road access'
+      ];
+    } else if (space === 'lawn' || guests > 700) {
+      title = 'Full Open-Air Celebration Lawn & Stage';
+      copy = `Recommended for ${guests >= 1500 ? '1,500+' : guests} guests (${selectedTiming}): full use of our expansive lawn grounds on Bhandara Road with the illuminated canopy walkway, grand floral stage, and multi-zone seating.`;
+      checks = [
+        'Grand crimson-drape welcome gate & illuminated pillar aisle',
+        'Full floral reception stage & VIP lawn gazebo lounges',
+        'High-capacity dining layout and spacious guest parking'
+      ];
+    }
+
+    recTitle.textContent = title;
+    recCopy.textContent = copy;
+    recChecklist.innerHTML = checks.map((c) => `<li>${c}</li>`).join('');
+  };
+
+  if (plannerEvent && plannerSpace && plannerGuests) {
+    plannerEvent.addEventListener('change', updateRecommendation);
+    plannerSpace.addEventListener('change', updateRecommendation);
+    plannerGuests.addEventListener('input', updateRecommendation);
+
+    timingBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        timingBtns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        selectedTiming = btn.dataset.timing || 'Evening Twilight';
+        updateRecommendation();
+      });
+    });
+    updateRecommendation();
+  }
+
+  // Booking / Venue Tour Inquiry Form
+  const inquiryForm = document.getElementById('inquiry-form');
+  const formError = document.getElementById('form-error');
+  const inquiryResult = document.getElementById('inquiry-result');
+  const inquiryBrief = document.getElementById('inquiry-brief');
+  const copyBriefBtn = document.getElementById('copy-brief-btn');
+  const resetInquiryBtn = document.getElementById('reset-inquiry-btn');
+  const eventDateInput = document.getElementById('event-date');
+
+  if (eventDateInput) {
+    const today = new Date().toISOString().split('T')[0];
+    eventDateInput.min = today;
+  }
+
+  if (inquiryForm) {
+    inquiryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('guest-name').value.trim();
+      const phone = document.getElementById('guest-phone').value.trim();
+      const date = document.getElementById('event-date').value;
+      const notes = document.getElementById('inquiry-notes').value.trim();
+
+      if (!name || !phone || !date) {
+        formError.textContent = 'Please enter your name, phone number, and preferred event date.';
+        formError.removeAttribute('hidden');
+        return;
+      }
+
+      formError.setAttribute('hidden', '');
+      const occasionText = plannerEvent.options[plannerEvent.selectedIndex].text;
+      const spaceText = plannerSpace.options[plannerSpace.selectedIndex].text;
+      const guestsText = guestsOutput.textContent;
+
+      const briefLines = [
+        'Venue Inquiry — Gaurishankar Celebrations (Tumsar, Mangli)',
+        '--------------------------------------------------',
+        `Host Name: ${name}`,
+        `Contact: ${phone}`,
+        `Preferred Date: ${date}`,
+        `Occasion: ${occasionText}`,
+        `Preferred Setting: ${spaceText} (${selectedTiming})`,
+        `Estimated Guests: ${guestsText}`,
+        notes ? `Notes: ${notes}` : 'Notes: Requesting availability & venue walkthrough'
+      ];
+
+      inquiryBrief.textContent = briefLines.join('\n');
+      inquiryForm.setAttribute('hidden', '');
+      inquiryResult.removeAttribute('hidden');
+    });
+  }
+
+  if (copyBriefBtn) {
+    copyBriefBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(inquiryBrief.textContent);
+        copyBriefBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyBriefBtn.textContent = 'Copy Inquiry Brief';
+        }, 2000);
+      } catch {
+        copyBriefBtn.textContent = 'Select & Copy Above';
+      }
+    });
+  }
+
+  if (resetInquiryBtn) {
+    resetInquiryBtn.addEventListener('click', () => {
+      inquiryResult.setAttribute('hidden', '');
+      inquiryForm.removeAttribute('hidden');
+    });
+  }
+});
