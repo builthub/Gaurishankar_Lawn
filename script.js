@@ -1,5 +1,5 @@
 // Paste your deployed Google Apps Script Web App URL here to send leads to Gmail & Google Sheets:
-const GOOGLE_SCRIPT_URL = '';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxg5qkJumIe4G-d0F7UwxqpgWeDDdx9c2A_cGuRRf8fovuzJeoXPIfW5j3LGnLCmRs1aQ/exec';
 
 const SPACES_DATA = {
   entrance: {
