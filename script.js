@@ -2,7 +2,7 @@ const SPACES_DATA = {
   entrance: {
     image: 'assets/images/gallery/lawn-13.jpeg',
     alt: 'Crimson drape and white lattice floral entrance gate at Gaurishankar Celebrations',
-    badge: 'Gaurishankar Real Venue',
+    badge: 'Real Venue Setup',
     kicker: 'Grand Arrival · Welcome Courtyard',
     title: 'Crimson Drape & Jaali Entrance Gate',
     description:
@@ -16,7 +16,7 @@ const SPACES_DATA = {
   stage: {
     image: 'assets/images/gallery/lawn-08.jpeg',
     alt: 'Night outdoor floral wedding stage with crimson backdrop and golden urns',
-    badge: 'Gaurishankar Real Venue',
+    badge: 'Real Venue Setup',
     kicker: 'Reception · Varmala Stage',
     title: 'Grand Floral Reception Stage',
     description:
@@ -30,7 +30,7 @@ const SPACES_DATA = {
   walkway: {
     image: 'assets/images/gallery/lawn-10.jpeg',
     alt: 'Illuminated lotus canopy columns lining the grand floral lawn aisle',
-    badge: 'Gaurishankar Real Venue',
+    badge: 'Real Venue Setup',
     kicker: 'Grand Aisle · Lawn Promenade',
     title: 'Illuminated Canopy Lawn Aisle',
     description:
@@ -44,7 +44,7 @@ const SPACES_DATA = {
   corridor: {
     image: 'assets/images/gallery/lawn-12.jpeg',
     alt: 'Draped crimson silk corridor with crystal chandeliers and floral pedestals',
-    badge: 'Gaurishankar Real Venue',
+    badge: 'Real Venue Setup',
     kicker: 'Covered Passage · Banquet Wing',
     title: 'Crimson Chandelier Corridor',
     description:
@@ -58,7 +58,7 @@ const SPACES_DATA = {
   sangeet: {
     image: 'assets/images/gallery/lawn-04.jpeg',
     alt: 'Covered Sangeet truss pavilion with string lights and dance floor',
-    badge: 'Gaurishankar Real Venue',
+    badge: 'Real Venue Setup',
     kicker: 'Sangeet · Dance & Performances',
     title: 'Sangeet Truss & Dance Arena',
     description:
@@ -72,7 +72,7 @@ const SPACES_DATA = {
   lounge: {
     image: 'assets/images/gallery/lawn-20.jpeg',
     alt: 'Royal red-draped garden gazebo lounge with white sofas on the lawn',
-    badge: 'Gaurishankar Real Venue',
+    badge: 'Real Venue Setup',
     kicker: 'Lawn Lounge · VIP & Family Seating',
     title: 'VIP Lawn Gazebo & Sofa Lounges',
     description:
@@ -92,14 +92,38 @@ document.addEventListener('DOMContentLoaded', () => {
     footerYear.textContent = new Date().getFullYear();
   }
 
-  // Sticky header scroll state
+  // Sticky header & floating dock scroll state
   const header = document.getElementById('site-header');
-  const syncHeader = () => {
-    if (!header) return;
-    header.classList.toggle('is-scrolled', window.scrollY > 40);
+  const floatingDock = document.getElementById('floating-dock');
+  const syncScrollUI = () => {
+    const y = window.scrollY;
+    if (header) header.classList.toggle('is-scrolled', y > 40);
+    if (floatingDock) {
+      if (y > 520) floatingDock.removeAttribute('hidden');
+      else floatingDock.setAttribute('hidden', '');
+    }
   };
-  syncHeader();
-  window.addEventListener('scroll', syncHeader, { passive: true });
+  syncScrollUI();
+  window.addEventListener('scroll', syncScrollUI, { passive: true });
+
+  // Scroll Reveal Observer
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('is-visible'));
+  }
 
   // Mobile drawer toggle
   const mobileToggle = document.getElementById('mobile-toggle');
@@ -156,34 +180,68 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Gallery Filter
+  // Gallery Filter + Curated Expand Toggle
   const filterBtns = document.querySelectorAll('.filter-btn');
   const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
+  const toggleGalleryBtn = document.getElementById('toggle-gallery-btn');
+  const galleryExpandWrap = document.getElementById('gallery-expand-wrap');
+  let isExpandedAll = false;
+  let currentFilter = 'all';
+
+  const applyGalleryVisibility = () => {
+    galleryItems.forEach((card) => {
+      const matchesFilter = currentFilter === 'all' || card.dataset.category === currentFilter;
+      const isExtra = card.classList.contains('gallery-extra');
+      const collapsed = currentFilter === 'all' && !isExpandedAll && isExtra;
+
+      card.classList.toggle('is-hidden', !matchesFilter);
+      card.classList.toggle('is-collapsed', collapsed);
+    });
+
+    if (galleryExpandWrap && toggleGalleryBtn) {
+      if (currentFilter === 'all') {
+        galleryExpandWrap.style.display = '';
+        toggleGalleryBtn.textContent = isExpandedAll
+          ? 'Show Featured 8 Photos'
+          : 'View All 20 Venue Photos (+12 More)';
+      } else {
+        galleryExpandWrap.style.display = 'none';
+      }
+    }
+  };
+
+  applyGalleryVisibility();
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const filter = btn.dataset.filter;
+      currentFilter = btn.dataset.filter || 'all';
       filterBtns.forEach((b) => b.classList.remove('is-active'));
       btn.classList.add('is-active');
-
-      galleryItems.forEach((card) => {
-        const match = filter === 'all' || card.dataset.category === filter;
-        card.classList.toggle('is-hidden', !match);
-      });
+      applyGalleryVisibility();
     });
   });
+
+  if (toggleGalleryBtn) {
+    toggleGalleryBtn.addEventListener('click', () => {
+      isExpandedAll = !isExpandedAll;
+      applyGalleryVisibility();
+    });
+  }
 
   // Gallery Lightbox
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightbox-img');
   const lightboxCaption = document.getElementById('lightbox-caption');
+  const lightboxCounter = document.getElementById('lightbox-counter');
   const lightboxClose = document.getElementById('lightbox-close');
   const lightboxPrev = document.getElementById('lightbox-prev');
   const lightboxNext = document.getElementById('lightbox-next');
   let activeLightboxIndex = 0;
 
   const getVisibleGalleryItems = () =>
-    galleryItems.filter((item) => !item.classList.contains('is-hidden'));
+    galleryItems.filter(
+      (item) => !item.classList.contains('is-hidden') && !item.classList.contains('is-collapsed')
+    );
 
   const showLightboxAt = (index) => {
     const visible = getVisibleGalleryItems();
@@ -196,6 +254,9 @@ document.addEventListener('DOMContentLoaded', () => {
     lightboxImg.src = img.src;
     lightboxImg.alt = img.alt;
     lightboxCaption.textContent = sub ? `${title} — ${sub}` : title;
+    if (lightboxCounter) {
+      lightboxCounter.textContent = `${activeLightboxIndex + 1} / ${visible.length}`;
+    }
   };
 
   const openLightbox = (clickedItem) => {
@@ -264,7 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let title = 'Grand Lawn + Covered Pavilion Combo';
-    let copy = `Ideal for ${guests} guests (${selectedTiming}): host your open-air ${occasionLabels[occasion]} across the illuminated lawn aisle and floral stage while utilizing the covered truss pavilion and crimson corridor for dining or weather backup.`;
+    let copy = `Ideal for ${guests} guests (${selectedTiming}): host your open-air ${occasionLabels[occasion]} across the illuminated lawn aisle and floral stage while utilizing the covered truss pavilion and crimson corridor for dining or shelter.`;
     let checks = [
       'Crimson jaali welcome gate + floral reception stage',
       'Covered Sangeet/dining pavilion + bridal & groom suites',
@@ -309,6 +370,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     updateRecommendation();
   }
+
+  // Celebration Package Cards -> Pre-fill Planner & Scroll to Inquiry
+  document.querySelectorAll('.card-select-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const occ = btn.dataset.occasion;
+      const sp = btn.dataset.space;
+      if (plannerEvent && occ) plannerEvent.value = occ;
+      if (plannerSpace && sp) plannerSpace.value = sp;
+      updateRecommendation();
+      document.getElementById('inquire')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
 
   // Booking / Venue Tour Inquiry Form
   const inquiryForm = document.getElementById('inquiry-form');
