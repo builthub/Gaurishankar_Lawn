@@ -103,6 +103,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeLayer = 0;
     let timerId = null;
 
+    // Preload all slideshow images so swaps are instantaneous
+    slides.forEach((s) => {
+      const preload = new Image();
+      preload.src = s.src;
+    });
+
     const showSlide = (nextIdx) => {
       currentIdx = (nextIdx + slides.length) % slides.length;
       const slide = slides[currentIdx];
@@ -190,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
         title: 'Glowing Pillar Walkway'
       }
     ],
-    4200,
+    2800,
     0
   );
 
@@ -228,8 +234,8 @@ document.addEventListener('DOMContentLoaded', () => {
         title: 'Floral Garden Backdrop'
       }
     ],
-    4200,
-    2100
+    2800,
+    1400
   );
 
   // Set footer year
@@ -294,8 +300,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Venue Spaces Tabs
-  const spaceTabs = document.querySelectorAll('.space-tab');
+  // Venue Spaces Tabs + Auto-Cycle
+  const spaceTabs = Array.from(document.querySelectorAll('.space-tab'));
   const spaceImg = document.getElementById('space-img');
   const spaceBadge = document.getElementById('space-badge');
   const spaceKicker = document.getElementById('space-kicker');
@@ -303,28 +309,48 @@ document.addEventListener('DOMContentLoaded', () => {
   const spaceDesc = document.getElementById('space-desc');
   const spaceFeatures = document.getElementById('space-features');
 
-  spaceTabs.forEach((tab) => {
+  let activeSpaceIndex = 0;
+  let spaceTimerId = null;
+
+  const activateSpaceTab = (index) => {
+    if (!spaceTabs.length) return;
+    activeSpaceIndex = (index + spaceTabs.length) % spaceTabs.length;
+    const tab = spaceTabs[activeSpaceIndex];
+    const key = tab.dataset.space;
+    const item = SPACES_DATA[key];
+    if (!item) return;
+
+    spaceTabs.forEach((t) => {
+      t.classList.remove('is-active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    tab.classList.add('is-active');
+    tab.setAttribute('aria-selected', 'true');
+
+    spaceImg.src = item.image;
+    spaceImg.alt = item.alt;
+    spaceBadge.textContent = item.badge;
+    spaceKicker.textContent = item.kicker;
+    spaceTitle.textContent = item.title;
+    spaceDesc.textContent = item.description;
+    spaceFeatures.innerHTML = item.features.map((f) => `<li>${f}</li>`).join('');
+  };
+
+  const startSpaceCycle = () => {
+    if (spaceTimerId) clearInterval(spaceTimerId);
+    if (spaceTabs.length > 1) {
+      spaceTimerId = setInterval(() => activateSpaceTab(activeSpaceIndex + 1), 4500);
+    }
+  };
+
+  spaceTabs.forEach((tab, idx) => {
     tab.addEventListener('click', () => {
-      const key = tab.dataset.space;
-      const item = SPACES_DATA[key];
-      if (!item) return;
-
-      spaceTabs.forEach((t) => {
-        t.classList.remove('is-active');
-        t.setAttribute('aria-selected', 'false');
-      });
-      tab.classList.add('is-active');
-      tab.setAttribute('aria-selected', 'true');
-
-      spaceImg.src = item.image;
-      spaceImg.alt = item.alt;
-      spaceBadge.textContent = item.badge;
-      spaceKicker.textContent = item.kicker;
-      spaceTitle.textContent = item.title;
-      spaceDesc.textContent = item.description;
-      spaceFeatures.innerHTML = item.features.map((f) => `<li>${f}</li>`).join('');
+      activateSpaceTab(idx);
+      startSpaceCycle();
     });
   });
+
+  startSpaceCycle();
 
   // Gallery Filter + Curated Expand Toggle
   const filterBtns = document.querySelectorAll('.filter-btn');
