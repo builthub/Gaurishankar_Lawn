@@ -304,7 +304,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Interactive Event Planner
   const plannerEvent = document.getElementById('planner-event');
-  const plannerSpace = document.getElementById('planner-space');
   const plannerGuests = document.getElementById('planner-guests');
   const guestsOutput = document.getElementById('guests-output');
   const timingBtns = document.querySelectorAll('.pill-btn');
@@ -316,40 +315,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const updateRecommendation = () => {
     const guests = Number(plannerGuests.value);
-    const space = plannerSpace.value;
     const occasion = plannerEvent.value;
     guestsOutput.textContent = guests >= 1500 ? '1,500+ Guests' : `${guests} Guests`;
 
     const occasionLabels = {
-      wedding: 'Wedding & Reception',
+      wedding: 'Wedding',
+      reception: 'Reception',
       sangeet: 'Sangeet / Haldi & Mehendi',
       engagement: 'Engagement / Ring Ceremony',
       gathering: 'Family or Community Gathering'
     };
 
     let title = 'Grand Lawn + Covered Pavilion Combo';
-    let copy = `Ideal for ${guests} guests (${selectedTiming}): host your open-air ${occasionLabels[occasion]} across the illuminated lawn aisle and floral stage while utilizing the covered truss pavilion and crimson corridor for dining or shelter.`;
+    let copy = `Ideal for ${guests >= 1500 ? '1,500+' : guests} guests (${selectedTiming}): host your ${occasionLabels[occasion]} across the illuminated lawn aisle and floral mandap stage while utilizing the covered truss pavilion and crimson corridor for dining or shelter.`;
     let checks = [
-      'Crimson jaali welcome gate + floral reception stage',
-      'Covered Sangeet/dining pavilion + bridal & groom suites',
+      'Crimson jaali welcome gate + floral wedding mandap',
+      'Covered dining pavilion + bridal & groom suites',
       'VIP lawn sofa lounges, guest parking & power backup'
     ];
 
-    if (space === 'banquet' && guests <= 400) {
-      title = 'Covered Celebration Pavilion & Crimson Corridor';
-      copy = `Great match for ${guests} guests (${selectedTiming}): an intimate, sheltered celebration inside our draped chandelier corridor and truss-lit pavilion with direct access to garden lounge seating.`;
-      checks = [
-        'Draped crimson entrance passage with chandelier lighting',
-        'Covered seating, dining setup, and stage truss lighting',
-        'Private bridal suite and convenient Bhandara Road access'
-      ];
-    } else if (space === 'lawn' || guests > 700) {
-      title = 'Full Open-Air Celebration Lawn & Stage';
-      copy = `Recommended for ${guests >= 1500 ? '1,500+' : guests} guests (${selectedTiming}): full use of our expansive lawn grounds on Bhandara Road with the illuminated canopy walkway, grand floral stage, and multi-zone seating.`;
+    if (occasion === 'reception' || guests > 700) {
+      title = 'Grand Twilight Reception Lawn & Floral Stage';
+      copy = `Recommended for ${guests >= 1500 ? '1,500+' : guests} guests (${selectedTiming}): showcase the floral dome reception stage, illuminated canopy walkway, crimson arrival corridor, and spacious buffet lanes.`;
       checks = [
         'Grand crimson-drape welcome gate & illuminated pillar aisle',
-        'Full floral reception stage & VIP lawn gazebo lounges',
+        'Full floral reception arch stage & VIP lawn sofa lounges',
         'High-capacity dining layout and spacious guest parking'
+      ];
+    } else if (occasion === 'sangeet') {
+      title = 'Covered Sangeet Truss Pavilion & Garden Courtyard';
+      copy = `Great match for ${guests} guests (${selectedTiming}): celebrate inside our truss-lit Sangeet dance pavilion with ambient string lighting alongside the floral photo wall and garden seating.`;
+      checks = [
+        'Covered Sangeet stage with overhead truss & concert lighting',
+        'Illuminated floral photo wall & courtyard seating clusters',
+        'Room for DJ console, dhol welcome, and live snack counters'
+      ];
+    } else if (occasion === 'engagement' || (guests <= 350 && occasion === 'gathering')) {
+      title = 'Crimson Chandelier Corridor & Covered Pavilion';
+      copy = `Great match for ${guests} guests (${selectedTiming}): an intimate, weather-protected celebration using our draped chandelier corridor, red gazebo lounge, and covered dining pavilion.`;
+      checks = [
+        'Draped crimson entrance passage with chandelier lighting',
+        'Covered seating, dining setup, and floral focal arch',
+        'Private family suite and convenient Bhandara Road access'
       ];
     }
 
@@ -358,9 +365,8 @@ document.addEventListener('DOMContentLoaded', () => {
     recChecklist.innerHTML = checks.map((c) => `<li>${c}</li>`).join('');
   };
 
-  if (plannerEvent && plannerSpace && plannerGuests) {
+  if (plannerEvent && plannerGuests) {
     plannerEvent.addEventListener('change', updateRecommendation);
-    plannerSpace.addEventListener('change', updateRecommendation);
     plannerGuests.addEventListener('input', updateRecommendation);
 
     timingBtns.forEach((btn) => {
@@ -378,9 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.card-select-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const occ = btn.dataset.occasion;
-      const sp = btn.dataset.space;
       if (plannerEvent && occ) plannerEvent.value = occ;
-      if (plannerSpace && sp) plannerSpace.value = sp;
       updateRecommendation();
       document.getElementById('inquire')?.scrollIntoView({ behavior: 'smooth' });
     });
@@ -419,7 +423,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       formError.setAttribute('hidden', '');
       const occasionText = plannerEvent.options[plannerEvent.selectedIndex].text;
-      const spaceText = plannerSpace.options[plannerSpace.selectedIndex].text;
       const guestsText = guestsOutput.textContent;
 
       const payload = {
@@ -427,7 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
         phone,
         eventDate: date,
         occasion: occasionText,
-        setting: spaceText,
+        setting: '—',
         timing: selectedTiming,
         guests: guestsText,
         notes: notes || 'Requesting availability & venue walkthrough'
@@ -440,7 +443,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `Contact: ${phone}`,
         `Preferred Date: ${date}`,
         `Occasion: ${occasionText}`,
-        `Preferred Setting: ${spaceText} (${selectedTiming})`,
+        `Preferred Timing: ${selectedTiming}`,
         `Estimated Guests: ${guestsText}`,
         `Notes: ${payload.notes}`
       ];
