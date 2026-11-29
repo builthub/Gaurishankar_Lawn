@@ -1,3 +1,6 @@
+// Paste your deployed Google Apps Script Web App URL here to send leads to Gmail & Google Sheets:
+const GOOGLE_SCRIPT_URL = '';
+
 const SPACES_DATA = {
   entrance: {
     image: 'assets/images/gallery/lawn-13.jpeg',
@@ -385,8 +388,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Booking / Venue Tour Inquiry Form
   const inquiryForm = document.getElementById('inquiry-form');
+  const inquirySubmitBtn = document.getElementById('inquiry-submit-btn');
   const formError = document.getElementById('form-error');
   const inquiryResult = document.getElementById('inquiry-result');
+  const resultTitle = document.getElementById('result-title');
+  const resultSubtitle = document.getElementById('result-subtitle');
   const inquiryBrief = document.getElementById('inquiry-brief');
   const copyBriefBtn = document.getElementById('copy-brief-btn');
   const resetInquiryBtn = document.getElementById('reset-inquiry-btn');
@@ -398,7 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (inquiryForm) {
-    inquiryForm.addEventListener('submit', (e) => {
+    inquiryForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('guest-name').value.trim();
       const phone = document.getElementById('guest-phone').value.trim();
@@ -416,6 +422,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const spaceText = plannerSpace.options[plannerSpace.selectedIndex].text;
       const guestsText = guestsOutput.textContent;
 
+      const payload = {
+        name,
+        phone,
+        eventDate: date,
+        occasion: occasionText,
+        setting: spaceText,
+        timing: selectedTiming,
+        guests: guestsText,
+        notes: notes || 'Requesting availability & venue walkthrough'
+      };
+
       const briefLines = [
         'Venue Inquiry — Gaurishankar Celebrations (Tumsar, Mangli)',
         '--------------------------------------------------',
@@ -425,8 +442,53 @@ document.addEventListener('DOMContentLoaded', () => {
         `Occasion: ${occasionText}`,
         `Preferred Setting: ${spaceText} (${selectedTiming})`,
         `Estimated Guests: ${guestsText}`,
-        notes ? `Notes: ${notes}` : 'Notes: Requesting availability & venue walkthrough'
+        `Notes: ${payload.notes}`
       ];
+
+      let sentToSheet = false;
+      if (GOOGLE_SCRIPT_URL) {
+        if (inquirySubmitBtn) {
+          inquirySubmitBtn.disabled = true;
+          inquirySubmitBtn.textContent = 'Sending Request...';
+        }
+        try {
+          const response = await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            body: new URLSearchParams(payload)
+          });
+          if (response.ok || response.type === 'opaque') {
+            sentToSheet = true;
+          }
+        } catch {
+          try {
+            await fetch(GOOGLE_SCRIPT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: new URLSearchParams(payload)
+            });
+            sentToSheet = true;
+          } catch {
+            sentToSheet = false;
+          }
+        } finally {
+          if (inquirySubmitBtn) {
+            inquirySubmitBtn.disabled = false;
+            inquirySubmitBtn.textContent = 'Request Availability';
+          }
+        }
+      }
+
+      if (resultTitle && resultSubtitle) {
+        if (sentToSheet) {
+          resultTitle.textContent = 'Availability Request Sent!';
+          resultSubtitle.textContent =
+            'Your request has been sent to our venue team. You can also message us directly on Instagram.';
+        } else {
+          resultTitle.textContent = 'Inquiry Summary Ready';
+          resultSubtitle.textContent =
+            'Copy your formatted event brief below or send it directly on Instagram.';
+        }
+      }
 
       inquiryBrief.textContent = briefLines.join('\n');
       inquiryForm.setAttribute('hidden', '');
