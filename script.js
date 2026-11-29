@@ -89,6 +89,161 @@ const SPACES_DATA = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Hero Collage Photo Slideshow
+  const initHeroSlideshow = (cardId, slides, intervalMs, initialDelayMs) => {
+    const card = document.getElementById(cardId);
+    if (!card || !slides.length) return;
+
+    const layers = Array.from(card.querySelectorAll('.collage-img'));
+    const dotsWrap = card.querySelector('.collage-dots');
+    const kickerEl = card.querySelector('figcaption small');
+    const titleEl = card.querySelector('figcaption span');
+    if (layers.length < 2) return;
+
+    let currentIdx = 0;
+    let activeLayer = 0;
+    let timerId = null;
+
+    if (dotsWrap) {
+      dotsWrap.innerHTML = slides
+        .map((_, idx) => `<span class="collage-dot${idx === 0 ? ' is-active' : ''}"></span>`)
+        .join('');
+    }
+    const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll('.collage-dot')) : [];
+
+    const showSlide = (nextIdx) => {
+      currentIdx = (nextIdx + slides.length) % slides.length;
+      const slide = slides[currentIdx];
+      const nextLayer = activeLayer === 0 ? 1 : 0;
+      const incoming = layers[nextLayer];
+      const outgoing = layers[activeLayer];
+
+      const commitSwap = () => {
+        incoming.alt = slide.alt;
+        incoming.classList.add('is-active');
+        outgoing.classList.remove('is-active');
+        activeLayer = nextLayer;
+        if (kickerEl) kickerEl.textContent = slide.kicker;
+        if (titleEl) titleEl.textContent = slide.title;
+        dots.forEach((d, idx) => d.classList.toggle('is-active', idx === currentIdx));
+      };
+
+      if (incoming.getAttribute('src') === slide.src && incoming.complete) {
+        commitSwap();
+      } else {
+        incoming.onload = () => {
+          incoming.onload = null;
+          commitSwap();
+        };
+        incoming.src = slide.src;
+        if (incoming.complete) {
+          incoming.onload = null;
+          commitSwap();
+        }
+      }
+    };
+
+    const startCycle = () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      stopCycle();
+      timerId = setInterval(() => showSlide(currentIdx + 1), intervalMs);
+    };
+
+    const stopCycle = () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    card.addEventListener('mouseenter', stopCycle);
+    card.addEventListener('mouseleave', startCycle);
+    card.addEventListener('click', () => {
+      showSlide(currentIdx + 1);
+      startCycle();
+    });
+
+    setTimeout(() => {
+      startCycle();
+    }, initialDelayMs);
+  };
+
+  initHeroSlideshow(
+    'hero-card-main',
+    [
+      {
+        src: 'assets/images/gallery/lawn-13.jpeg',
+        alt: 'Gaurishankar Celebrations crimson drape and white lattice floral entrance gate',
+        kicker: 'Signature Arrival',
+        title: 'Crimson Drape & Jaali Gate'
+      },
+      {
+        src: 'assets/images/gallery/lawn-10.jpeg',
+        alt: 'Illuminated lotus canopy columns lining the grand floral lawn aisle',
+        kicker: 'Grand Entry',
+        title: 'Illuminated Canopy Aisle'
+      },
+      {
+        src: 'assets/images/gallery/lawn-12.jpeg',
+        alt: 'Draped crimson silk corridor with crystal chandeliers and floral pedestals',
+        kicker: 'Welcome Passage',
+        title: 'Crimson Chandelier Corridor'
+      },
+      {
+        src: 'assets/images/gallery/lawn-15.jpeg',
+        alt: 'Side view of crimson drape gate with golden pillars and spotlighting',
+        kicker: 'Evening Courtyard',
+        title: 'Golden Pillars & Uplighting'
+      },
+      {
+        src: 'assets/images/gallery/lawn-14.jpeg',
+        alt: 'Symmetrical glowing pillar walkway leading toward the main stage',
+        kicker: 'Lawn Promenade',
+        title: 'Glowing Pillar Walkway'
+      }
+    ],
+    4200,
+    0
+  );
+
+  initHeroSlideshow(
+    'hero-card-inset',
+    [
+      {
+        src: 'assets/images/gallery/lawn-08.jpeg',
+        alt: 'Gaurishankar Celebrations grand outdoor floral wedding stage at night',
+        kicker: 'Main Stage',
+        title: 'Floral Reception Arch'
+      },
+      {
+        src: 'assets/images/gallery/lawn-04.jpeg',
+        alt: 'Covered Sangeet truss pavilion with string lights and dance floor',
+        kicker: 'Sangeet Arena',
+        title: 'Covered Truss Pavilion'
+      },
+      {
+        src: 'assets/images/gallery/lawn-20.jpeg',
+        alt: 'Royal red-draped garden gazebo lounge with white sofas on the lawn',
+        kicker: 'VIP Seating',
+        title: 'Red-Draped Lawn Gazebo'
+      },
+      {
+        src: 'assets/images/gallery/lawn-16.jpeg',
+        alt: 'White cushioned lounge sofas beside the manicured evening lawn',
+        kicker: 'Garden Lounge',
+        title: 'Evening Sofa Seating'
+      },
+      {
+        src: 'assets/images/gallery/lawn-11.jpeg',
+        alt: 'Red rose floral backdrop wall with illuminated LOVE installation',
+        kicker: 'Photo Spot',
+        title: 'Floral Garden Backdrop'
+      }
+    ],
+    4200,
+    2100
+  );
+
   // Set footer year
   const footerYear = document.getElementById('footer-year');
   if (footerYear) {
