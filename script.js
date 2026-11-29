@@ -95,7 +95,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!card || !slides.length) return;
 
     const layers = Array.from(card.querySelectorAll('.collage-img'));
-    const dotsWrap = card.querySelector('.collage-dots');
     const kickerEl = card.querySelector('figcaption small');
     const titleEl = card.querySelector('figcaption span');
     if (layers.length < 2) return;
@@ -103,13 +102,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentIdx = 0;
     let activeLayer = 0;
     let timerId = null;
-
-    if (dotsWrap) {
-      dotsWrap.innerHTML = slides
-        .map((_, idx) => `<span class="collage-dot${idx === 0 ? ' is-active' : ''}"></span>`)
-        .join('');
-    }
-    const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll('.collage-dot')) : [];
 
     const showSlide = (nextIdx) => {
       currentIdx = (nextIdx + slides.length) % slides.length;
@@ -125,7 +117,6 @@ document.addEventListener('DOMContentLoaded', () => {
         activeLayer = nextLayer;
         if (kickerEl) kickerEl.textContent = slide.kicker;
         if (titleEl) titleEl.textContent = slide.title;
-        dots.forEach((d, idx) => d.classList.toggle('is-active', idx === currentIdx));
       };
 
       if (incoming.getAttribute('src') === slide.src && incoming.complete) {
@@ -144,7 +135,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const startCycle = () => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       stopCycle();
       timerId = setInterval(() => showSlide(currentIdx + 1), intervalMs);
     };
@@ -156,8 +146,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    card.addEventListener('mouseenter', stopCycle);
-    card.addEventListener('mouseleave', startCycle);
     card.addEventListener('click', () => {
       showSlide(currentIdx + 1);
       startCycle();
