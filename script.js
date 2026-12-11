@@ -280,12 +280,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // Mobile drawer toggle
   const mobileToggle = document.getElementById('mobile-toggle');
   const mobileDrawer = document.getElementById('mobile-drawer');
+  const closeMobileDrawer = () => {
+    if (!mobileDrawer || !mobileToggle) return;
+    mobileDrawer.setAttribute('hidden', '');
+    mobileToggle.setAttribute('aria-expanded', 'false');
+  };
+
   if (mobileToggle && mobileDrawer) {
     mobileToggle.addEventListener('click', () => {
       const isOpen = !mobileDrawer.hasAttribute('hidden');
       if (isOpen) {
-        mobileDrawer.setAttribute('hidden', '');
-        mobileToggle.setAttribute('aria-expanded', 'false');
+        closeMobileDrawer();
       } else {
         mobileDrawer.removeAttribute('hidden');
         mobileToggle.setAttribute('aria-expanded', 'true');
@@ -293,10 +298,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     mobileDrawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        mobileDrawer.setAttribute('hidden', '');
-        mobileToggle.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', closeMobileDrawer);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !mobileDrawer.hasAttribute('hidden')) {
+        closeMobileDrawer();
+      }
     });
   }
 
@@ -470,6 +478,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'ArrowLeft') showLightboxAt(activeLightboxIndex - 1);
     if (e.key === 'ArrowRight') showLightboxAt(activeLightboxIndex + 1);
   });
+
+  // Touch swipe navigation in Lightbox for mobile phones
+  if (lightbox) {
+    let touchStartX = 0;
+    lightbox.addEventListener(
+      'touchstart',
+      (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      },
+      { passive: true }
+    );
+    lightbox.addEventListener(
+      'touchend',
+      (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 45) {
+          showLightboxAt(dx < 0 ? activeLightboxIndex + 1 : activeLightboxIndex - 1);
+        }
+      },
+      { passive: true }
+    );
+  }
 
   // Interactive Event Planner
   const plannerEvent = document.getElementById('planner-event');
